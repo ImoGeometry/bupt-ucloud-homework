@@ -10,8 +10,8 @@ whenToUse: 用户提到云邮教学空间 / ucloud.bupt.edu.cn / 北邮作业提
 Blade 前后端分离应用，**所有页面动作都有对应的 HTTP 接口**。本 skill 直接用接口完成任务，
 无浏览器、无 Playwright，一条命令完成登录/列表/上传/提交。
 
-脚本位置（Windows）：`%USERPROFILE%\.dsh-beta\skills\bupt-ucloud-homework\scripts\ucloud.py`
-（即 `~/.dsh-beta/skills/bupt-ucloud-homework/scripts/ucloud.py`）。
+脚本位置（Windows）：`%USERPROFILE%\.config\opencode\skills\bupt-ucloud-homework\scripts\ucloud.py`
+（即 `~/.config/opencode/skills/bupt-ucloud-homework/scripts/ucloud.py`）。
 
 ## 凭据：env 文件 + human-in-the-loop
 
@@ -21,7 +21,7 @@ Blade 前后端分离应用，**所有页面动作都有对应的 HTTP 接口**�
 |---|---|---|
 | 1 | 命令行参数 | `-u` / `-p` / `--password-file` / `--password-stdin` |
 | 2 | 进程环境变量 | `UCLOUD_USER` / `UCLOUD_PASSWORD` |
-| 3 | **技能目录 `.env`** | `%USERPROFILE%\.dsh-beta\skills\bupt-ucloud-homework\.env`（0600） |
+| 3 | **技能目录 `.env`** | `%USERPROFILE%\.config\opencode\skills\bupt-ucloud-homework\.env`（0600） |
 | 4 | 缓存登录态 | `~/.ucloud_bupt_session.json`（access_token + refresh_token） |
 
 .env 由 `env` 子命令管理，格式就是两行 `UCLOUD_USER=...` / `UCLOUD_PASSWORD=...`：
@@ -50,12 +50,16 @@ NEED_CREDENTIALS {"reason": "...", "env_file": "...", "has_user": false,
    - 退出码 0 → 已登录，直接干活；
    - 退出码 1 → 有账号密码但没登录态，跑 `login` 即可；
    - 退出码 3 → 需要用户提供学号/密码。
-2. 退出码 3 时**用 `ask_user_question` 向用户要「学号 + 统一认证密码」**，说明会写进本机
+2. 退出码 3 时**用 `ask_question` 向用户要「学号 + 统一认证密码」**，说明会写进本机
    `.env`（0600，仅本机使用）。不要自行猜测密码、不要翻找浏览器保存的密码代替用户授权。
 3. 拿到后立刻 `env set`（密码走 stdin，避免出现在命令行/日志里），再 `login`。
 4. 不要把密码写进回复、命令输出或任何提交物；任务结束如需清理，`env clear`。
 
 ## 快速开始
+
+> **本机 Python 说明**：MSYS2 bash 默认的 `/usr/bin/python` 与 `/ucrt64/bin/python` 未安装 `requests`，在本机请用 `/c/Users/30408/AppData/Local/Programs/Python/Python313/python.exe`（已装 `requests 2.32.5`）调用 `ucloud.py`。
+>
+> **教师附件下载提示**：若下载教师布置的作业附件时 `/blade-source/resource/download?resourceId=<id>` 返回 HTTP 400（`缺少必要的请求参数: oauthKey`），可改用 `GET /blade-source/resource/preview-url?resourceId=<id>` 获取 `data.previewUrl` 直链下载。
 
 ```bash
 # 1) 首次：写入凭据并登录（之后有 refresh_token，通常无需再登录）
